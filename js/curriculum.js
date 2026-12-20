@@ -5,6 +5,9 @@
 // Тексты на трёх языках: L(ru, kk, en) выбирает по текущему языку,
 // реплики Баурсака say: { ru: [...], kk: [...], en: [...] }.
 import { getLang } from './i18n.js';
+import { GEN1 } from './tasks1.js';
+import { GEN2 } from './tasks2.js';
+const GEN = { ...GEN1, ...GEN2 };
 
 const L = (ru, kk, en) => { const l = getLang(); return l === 'kk' ? kk : l === 'en' ? en : ru; };
 const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
@@ -292,6 +295,9 @@ for (const g of GRADES) for (const c of g.chapters) {
   CHAPTERS[c.id] = { ...c, grade: g.n };
   for (const tp of c.topics) {
     const lines = tp.say; TOPICS[tp.id] = { ...tp, chapter: c.id, grade: g.n };
+    // новые генераторы: несколько видов задач и 3 подсказки без готового ответа
+    const nu = GEN[tp.id];
+    if (nu) TOPICS[tp.id].gen = (d) => { const task = nu(d); task.hint = task.h[0]; return task; };
     // реплики Баурсака на текущем языке
     Object.defineProperty(TOPICS[tp.id], 'say', { get: () => lines[getLang()] || lines.ru, enumerable: true });
   }

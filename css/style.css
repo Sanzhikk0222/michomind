@@ -221,6 +221,7 @@ foot,.foot{display:block;text-align:center;color:var(--ink3);font-size:14px;marg
 .boost{margin-top:14px;padding:16px;border-radius:14px;border:1px dashed rgba(255,207,133,.5);background:rgba(255,207,133,.05)}
 .side>*+*{margin-top:20px}
 .hint{padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:rgba(0,0,12,.2);margin-top:10px}
+.hint-n{display:inline-block;min-width:34px;margin-right:6px;padding:1px 7px;border-radius:999px;background:rgba(90,150,255,.18);color:var(--ac,#8fb8ff);font:600 12px var(--fb);text-align:center}
 .burst{position:fixed;width:10px;height:10px;pointer-events:none;z-index:90;animation:burst .9s var(--ease) forwards}
 @keyframes burst{to{transform:translate(var(--dx),var(--dy)) rotate(260deg);opacity:0}}
 .result{text-align:center;padding:50px;max-width:720px;margin:20px auto}

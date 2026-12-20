@@ -297,7 +297,9 @@ function newRun(kind, arg) {
 function nextTask() {
   const R = RUN; let id, d;
   if (R.kind === 'test') ({ id, d } = R.queue[R.i]); else { id = R.ids[R.i % R.ids.length]; d = R.d; }
-  R.cur = { id, d, task: TOPICS[id].gen.call(TOPICS[id], d), hint: 0 };
+  // не повторяем подряд одну и ту же задачу
+  let task, tries = 0; do task = TOPICS[id].gen.call(TOPICS[id], d); while (tries++ < 8 && R.cur && task.q === R.cur.task.q);
+  R.cur = { id, d, task, hint: 0 };
   R.phase = 'ask'; R.boost = null;
 }
 function vRun(kind, arg) {
@@ -330,10 +332,14 @@ function renderRun() {
   $('#mic').onclick = () => mic(inp, $('#mic'));
   if (R.i === 0) petSay(pick(T.say), 4500);
 }
+// Подсказки по ступеням: 1) идея и почему, 2) первый шаг с этими числами, 3) как проверить себя.
+// Готовое решение не показываем — оно видно только после ответа.
 function giveHint() {
-  const R = RUN, h = $('#hints'); if (!R || !h || R.cur.hint >= 2) return; R.cur.hint++;
-  if (R.cur.hint === 1) h.innerHTML = `<div class="hint">${esc(R.cur.task.hint)}</div>`;
-  else { h.innerHTML += `<div class="hint mono">${t('solution')}: ${esc(R.cur.task.sol)}</div>`; $('#hint').disabled = true; }
+  const R = RUN, h = $('#hints'), hs = R && (R.cur.task.h || [R.cur.task.hint]); if (!R || !h || R.cur.hint >= hs.length) return null;
+  const text = hs[R.cur.hint]; R.cur.hint++;
+  h.innerHTML += `<div class="hint"><b class="hint-n">${R.cur.hint}/${hs.length}</b> ${esc(text)}</div>`;
+  const btn = $('#hint'); if (btn) { if (R.cur.hint >= hs.length) btn.disabled = true; else btn.textContent = t('more_hint'); }
+  return text;
 }
 async function mic(inp, btn) {
   if (!speechSupported) return toast(t('mic_no'));
@@ -493,8 +499,8 @@ function replyTo(text) {
   const plan = () => { const p = buildPlan()[0]; return p ? out(esc(chat('plan').replace('{t}', TT(p[0])).replace('{k}', t(KIND[p[1]][0]))), [`#/learn/${p[0]}`, chat('go')]) : out(esc(chat('plan_none')), ['#/review', t('nav_review')]); };
   if (!S.role && /учить|план|сегодня|оқ|бүгін|study|today|plan|успех|прогресс|жетістік|progress/.test(s)) return out(esc(chat('hi')[0]), ['#/login?as=student', t('signin')]);
   if (/ответ|жауап|answer/.test(s)) return R ? out(esc(chat('no_answer').replace('{h}', R.cur.task.hint))) : out(esc(chat('no_task')), ['#/map', t('nav_map')]);
-  if (/шаг|қадам|step/.test(s)) return R ? out(esc(chat('step_run').replace('{s}', String(R.cur.task.sol).split(/[,;]/)[0]))) : out(esc(chat('no_task')), ['#/map', t('nav_map')]);
-  if (R && /подсказ|помоги|помощ|не понима|кеңес|көмек|түсінбе|hint|help|don.t get/.test(s)) { giveHint(); return out(esc(chat('hint_run').replace('{h}', R.cur.task.hint))); }
+  if (/шаг|қадам|step/.test(s)) return R ? out(esc(chat('step_run').replace('{s}', (R.cur.task.h || [R.cur.task.hint])[1] || R.cur.task.hint))) : out(esc(chat('no_task')), ['#/map', t('nav_map')]);
+  if (R && /подсказ|помоги|помощ|не понима|кеңес|көмек|түсінбе|hint|help|don.t get/.test(s)) { const hs = R.cur.task.h || [R.cur.task.hint]; const hx = giveHint() || hs[hs.length - 1]; return out(esc(chat('hint_run').replace('{h}', hx))); }
   const tp = findTopic(s);
   if (tp || /объясни|түсіндір|explain/.test(s)) {
     if (!tp) return out(esc(chat('explain_ask')));
