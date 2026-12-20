@@ -1,6 +1,6 @@
 import { GRADES, TOPICS, CHAPTERS, check } from './curriculum.js';
 import { rpc } from './db.js';
-import { listen, wordsToAnswer, speechSupported } from './speech.js';
+import { listen, wordsToAnswer, speechSupported, isListening } from './speech.js';
 import { LANGS, setLang, getLang, t, nm, chat } from './i18n.js';
 
 /* ---------- состояние ---------- */
@@ -341,11 +341,17 @@ function giveHint() {
   const btn = $('#hint'); if (btn) { if (R.cur.hint >= hs.length) btn.disabled = true; else btn.textContent = t('more_hint'); }
   return text;
 }
+// понятная причина, если распознавание не сработало
+const micErr = (e) => toast(({ 'not-allowed': t('mic_perm'), 'service-not-allowed': t('mic_perm'), 'audio-capture': t('mic_dev'), network: t('mic_net'), 'language-not-supported': t('mic_lang') })[e?.message] || t('mic_miss'));
 async function mic(inp, btn) {
   if (!speechSupported) return toast(t('mic_no'));
-  btn.classList.add('rec');
-  try { const said = await listen(SPEECH()); if (said) { const a = wordsToAnswer(said); inp.value = a || said; toast(`${t('heard')}: «${said}»${a && a !== said ? ` → ${a}` : ''}`); } }
-  catch (e) { toast(e.message === 'not-allowed' ? t('mic_perm') : t('mic_miss')); }
+  if (isListening()) return listen(); // второе нажатие — стоп
+  btn.classList.add('rec'); toast(t('mic_speak'));
+  try {
+    const said = await listen(SPEECH());
+    if (said) { const a = wordsToAnswer(said); inp.value = a || said; toast(`${t('heard')}: «${said}»${a && a !== said ? ` → ${a}` : ''}`); }
+    else toast(t('mic_miss'));
+  } catch (e) { micErr(e); }
   btn.classList.remove('rec');
 }
 function submit() {
@@ -476,7 +482,7 @@ function chatRender() {
   $$('[data-chip]', box).forEach((b) => b.onclick = () => ask(chips[b.dataset.chip]));
   $$('.msg a', box).forEach((a) => a.addEventListener('click', () => { if (isPhone()) chatClose(); }));
   $('#cform').onsubmit = (e) => { e.preventDefault(); const v = $('#cmsg').value.trim(); if (v) ask(v); };
-  $('#cmic').onclick = async () => { if (!speechSupported) return toast(t('mic_no')); $('#cmic').classList.add('rec'); try { const s = await listen(SPEECH()); if (s) ask(s); } catch { toast(t('mic_miss')); } $('#cmic')?.classList.remove('rec'); };
+  $('#cmic').onclick = async () => { if (!speechSupported) return toast(t('mic_no')); if (isListening()) return listen(); $('#cmic').classList.add('rec'); try { const s = await listen(SPEECH()); if (s) ask(s); else toast(t('mic_miss')); } catch (e) { micErr(e); } $('#cmic')?.classList.remove('rec'); };
   const log = $('#clog'); log.scrollTop = log.scrollHeight;
   if (!isPhone()) $('#cmsg').focus();
 }
