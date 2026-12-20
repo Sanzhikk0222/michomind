@@ -12,6 +12,7 @@ function fresh(keep = {}) { localStorage.removeItem(KEY); S = load(); Object.ass
 setLang(S.lang);
 
 const $ = (q, el = document) => el.querySelector(q);
+const GR = (n) => (getLang() === 'en' ? `Grade ${n}` : `${n} ${t('grade')}`);
 const $$ = (q, el = document) => [...el.querySelectorAll(q)];
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
@@ -133,7 +134,7 @@ function vLanding(_, q) {
     <div class="ctas" style="--i:2"><button class="btn big teal" onclick="location.hash='#/login?as=student'">${t('im_student')}</button><button class="btn big ghost" onclick="location.hash='#/login?as=teacher'">${t('im_teacher')}</button></div>
     <div class="badges" style="--i:3">${['b1', 'b2', 'b3', 'b4'].map((b) => `<span class="pill">${t(b)}</span>`).join('')}</div>
   </section>
-  <div class="fan" aria-hidden="true">${FANV.map(([g, col, svg], i) => `<div class="fc" style="--i:${i};--k:${i - 2};--y:${arc[i][0]}px;--rz:${arc[i][1]}deg;--c:${col}"><div class="fci"><span class="fchip"><i></i>${g} ${t('grade')}</span>${svg}<div class="fq">${FANQ[getLang()][i]}</div></div></div>`).join('')}</div>
+  <div class="fan" aria-hidden="true">${FANV.map(([g, col, svg], i) => `<div class="fc" style="--i:${i};--k:${i - 2};--y:${arc[i][0]}px;--rz:${arc[i][1]}deg;--c:${col}"><div class="fci"><span class="fchip"><i></i>${GR(g)}</span>${svg}<div class="fq">${FANQ[getLang()][i]}</div></div></div>`).join('')}</div>
   <section class="sec" id="how"><h2>${t('how_h')}</h2><p class="lead">${t('how_p')}</p>
     <div class="steps">${[1, 2, 3].map((i) => `<div class="card gl"><div class="num">${i}</div><h3>${t(`s${i}h`)}</h3><p class="mute">${t(`s${i}p`)}</p></div>`).join('')}</div></section>
   <section class="sec" id="themes"><h2>${t('themes_h')}</h2><p class="lead">${t('themes_p')}</p>
@@ -208,7 +209,7 @@ function helloSteps() {
     { q: t('h1q', { n }), body: `<h2>${t('h1h')}</h2><input class="inp" id="h-bd" type="date" max="${today()}" value="${esc(d.birthday || '')}" style="max-width:280px;margin:24px auto 0;display:block">`, ok: () => { d.birthday = $('#h-bd').value; return ''; } },
     { q: t('h2q'), body: `<h2>${t('h2h')}</h2>${opts([['boy', t('boy')], ['girl', t('girl')], ['nosay', t('nosay')]], d.gender)}`, bind: single('gender'), ok: () => '' },
     { q: t('h3q'), body: `<h2>${t('h3h')}</h2>${opts(GRADES.map((g) => [g.n, g.n]), d.grade, 'g')}`, bind: single('grade', true), ok: () => d.grade ? '' : t('h_need_grade') },
-    { q: t('h4q'), body: `<h2>${t('h4h')}</h2><p class="mute">${t('h4p')}</p><div class="chips">${GRADES.filter((g) => g.n <= d.grade && g.n >= d.grade - 2).reverse().map((g) => `<h4>${g.n} ${t('grade')}</h4><div class="opts" style="justify-content:flex-start;margin-top:0">${g.chapters.flatMap((c) => c.topics).map((tp) => `<button class="opt ${d.weak.includes(tp.id) ? 'on' : ''}" data-v="${tp.id}">${TT(tp.id)}</button>`).join('')}</div>`).join('')}</div>`, bind: () => $$('.opt').forEach((b) => b.onclick = () => { const i = d.weak.indexOf(b.dataset.v); i < 0 ? d.weak.push(b.dataset.v) : d.weak.splice(i, 1); b.classList.toggle('on'); }), ok: () => '' },
+    { q: t('h4q'), body: `<h2>${t('h4h')}</h2><p class="mute">${t('h4p')}</p><div class="chips">${GRADES.filter((g) => g.n <= d.grade && g.n >= d.grade - 2).reverse().map((g) => `<h4>${GR(g.n)}</h4><div class="opts" style="justify-content:flex-start;margin-top:0">${g.chapters.flatMap((c) => c.topics).map((tp) => `<button class="opt ${d.weak.includes(tp.id) ? 'on' : ''}" data-v="${tp.id}">${TT(tp.id)}</button>`).join('')}</div>`).join('')}</div>`, bind: () => $$('.opt').forEach((b) => b.onclick = () => { const i = d.weak.indexOf(b.dataset.v); i < 0 ? d.weak.push(b.dataset.v) : d.weak.splice(i, 1); b.classList.toggle('on'); }), ok: () => '' },
     { q: t('h5q'), body: `<h2>${t('h5h')}</h2>${opts([10, 15, 20, 30].map((m) => [m, `${m} ${t('min')}`]), d.minutes)}`, bind: single('minutes', true), ok: () => '' },
     { q: t('h6q', { n }), body: `<h2>${t('h6h')}</h2><p class="mute" style="margin-top:12px">${t('h6p')}</p>`, ok: () => '', last: true },
   ];
@@ -251,11 +252,11 @@ function vHome() {
   const mon = new Date(d); mon.setDate(d.getDate() - ((d.getDay() + 6) % 7));
   const week = Array.from({ length: 7 }, (_, i) => { const x = new Date(mon); x.setDate(mon.getDate() + i); const iso = x.toISOString().slice(0, 10); return `<div class="d gl ${S.days.includes(iso) ? 'on' : ''} ${iso === today() ? 'today' : ''}" data-t="0">${t('wk')[i]}<i></i></div>`; }).join('');
   return `<div class="home"><div class="rise">
-    <div class="eyebrow" style="--i:0">${t('wd')[d.getDay()]}, ${d.getDate()} ${t('mo')[d.getMonth()]} · ${S.profile.grade || '?'} ${t('grade')}</div>
+    <div class="eyebrow" style="--i:0">${t('wd')[d.getDay()]}, ${d.getDate()} ${t('mo')[d.getMonth()]} · ${GR(S.profile.grade || '?')}</div>
     <h1 style="--i:1;margin-top:16px">${t('greet')}, ${name}.<br><span style="color:var(--blue)">${S.profile.minutes || 15} ${t('today_min')}</span> ${t('on_today')}</h1>
     <p class="mute lead-s" style="--i:2">${plan.length ? t('first', { a: TT(plan[0][0]) }) + (plan[1] ? t('then', { b: TT(plan[1][0]) }) : '') + '.' : t('all_done')}</p>
     <div class="row-btns" style="--i:3"><a class="btn" href="#/learn/${f.id}">${t('start')}</a><a class="btn ghost" href="#/map/${S.profile.grade || 5}">${t('nav_map')}</a></div>
-    <div class="plan gl" style="--i:4">${plan.map(([id, k]) => `<a class="it" href="#/learn/${id}">${ring(pOf(id), 52)}<span class="tx"><b>${TT(id)}</b><span class="small mute">${TOPICS[id].grade} ${t('grade')}</span></span><span class="tag ${KIND[k][1]}">${t(KIND[k][0])}</span></a>`).join('') || `<p class="mute" style="padding:16px">${t('plan_empty')}</p>`}</div>
+    <div class="plan gl" style="--i:4">${plan.map(([id, k]) => `<a class="it" href="#/learn/${id}">${ring(pOf(id), 52)}<span class="tx"><b>${TT(id)}</b><span class="small mute">${GR(TOPICS[id].grade)}</span></span><span class="tag ${KIND[k][1]}">${t(KIND[k][0])}</span></a>`).join('') || `<p class="mute" style="padding:16px">${t('plan_empty')}</p>`}</div>
   </div>
   <div class="rise"><div class="focus gl" data-t="-2.2" style="--i:1">
     <div class="focus-bk">${BK(120, 'bob')}</div>
@@ -270,7 +271,7 @@ function vHome() {
 /* ---------- КАРТА НАВЫКОВ ---------- */
 function vMap(arg) {
   const n = Number(arg) || S.profile.grade || 5, g = GRADES.find((x) => x.n === n) || GRADES[4];
-  return `<div class="rise"><div class="map-head" style="--i:0"><div><div class="eyebrow">${t('nav_map')}</div><h1 class="page-h">${g.n} ${t('grade')}</h1></div>
+  return `<div class="rise"><div class="map-head" style="--i:0"><div><div class="eyebrow">${t('nav_map')}</div><h1 class="page-h">${GR(g.n)}</h1></div>
    <div class="gtabs">${GRADES.map((x) => `<button class="${x.n === g.n ? 'on' : ''}" onclick="location.hash='#/map/${x.n}'">${x.n}</button>`).join('')}</div></div>
    <div class="chapters">${g.chapters.map((c, ci) => { const best = Math.max(0, ...S.tests.filter((x) => x.chapter === c.id).map((x) => x.score)); return `<div class="chapter gl" style="--i:${ci + 1}"><div class="eyebrow">${t('chapter')} ${ci + 1}</div><h3>${CT(c.id)}</h3>
      ${c.topics.map((tp) => `<a class="topic" href="#/learn/${tp.id}">${ring(pOf(tp.id), 54)}<span class="tx"><b>${TT(tp.id)}</b><span class="small mute">${S.mastery[tp.id]?.attempts || 0} ${t('solved_n')}</span></span><span class="tag">${pOf(tp.id) >= .85 ? t('done') : t('learn')}</span></a>`).join('')}
@@ -279,7 +280,9 @@ function vMap(arg) {
 
 /* ---------- ЗАНЯТИЕ И ТЕСТ ---------- */
 let RUN = null;
-const KEYS = ['7', '8', '9', '/', '(', ')', '%', '⌫', '4', '5', '6', ',', '−', '>', '<', 'C', '1', '2', '3', '0', '=', '√', '^', 'π'];
+// Клавиатура: цифровой блок как у калькулятора + полоса символов.
+const PAD = ['7', '8', '9', '⌫', '4', '5', '6', '−', '1', '2', '3', '/', 'C', '0', ',', '✓'];
+const SYM = ['(', ')', '%', '<', '>', '=', '√', '^', 'π'];
 function newRun(kind, arg) {
   if (kind === 'test') {
     const ch = CHAPTERS[arg]; if (!ch) return null; const ts = ch.topics.map((x) => x.id), ds = [2, 2, 3, 2, 3, 2, 3, 3];
@@ -307,21 +310,23 @@ function renderRun() {
   if (R.i >= R.n) return renderResult();
   const { id, task } = R.cur, T = TOPICS[id], long = task.q.length > 34;
   const segs = Array.from({ length: R.n }, (_, i) => `<i class="${R.res[i] === true ? 'ok' : R.res[i] === false ? 'bad' : i === R.i ? 'cur' : ''}"></i>`).join('');
-  const keys = [...KEYS]; if (task.keys) task.keys.forEach((k, i) => { keys[13 + i] = k; });
+  const sym = [...new Set([...(task.keys || []), ...SYM])];
+  const kb = (k, cls) => `<button type="button" data-k="${k}" class="${cls}" aria-label="${k === '⌫' ? 'delete' : k === '✓' ? t('check') : k === 'C' ? 'clear' : k}">${k}</button>`;
   el.innerHTML = `<div class="run-head"><a class="btn sm ghost" href="#/map/${T.grade}">${t('exit')}</a><span class="eyebrow run-title">${esc(R.title)} · ${R.i + 1} ${t('of')} ${R.n}</span><div class="prog">${segs}</div></div>
   <div class="learn"><div class="task gl" data-t="-.6"><div class="task-tags"><span class="eyebrow">${R.kind === 'test' ? t('test_q') : t('find')}</span><span class="tag ${R.cur.d === 1 ? 'teal' : R.cur.d === 3 ? 'amber' : ''}">${t('lv')[R.cur.d]}</span>${R.ids && R.ids.length > 1 ? `<span class="tag">${TT(id)}</span>` : ''}</div>
     <div class="q ${long ? 'long' : ''}">${esc(task.q)}</div>
-    <div class="ans"><input class="inp" id="ans" autocomplete="off" inputmode="decimal" placeholder="${t('your_ans')}" aria-label="${t('your_ans')}"><button class="mic" id="mic" aria-label="${t('say_ans')}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#EEF2FF" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button class="btn" id="go">${t('check')}</button></div>
-    <div class="keys">${keys.map((k) => `<button data-k="${k}" class="${/[0-9]/.test(k) ? '' : 'op'}">${k}</button>`).join('')}</div>
-    <div id="fb"></div></div>
-   <div class="side"><div class="card gl side-topic">${ring(pOf(id), 66)}<div><b style="font-size:18px">${TT(id)}</b><div class="small mute">${T.grade} ${t('grade')} · ${t('topic_p')}</div></div></div>
+    <div class="ans"><input class="inp" id="ans" autocomplete="off" inputmode="${isPhone() ? 'none' : 'decimal'}" placeholder="${t('your_ans')}" aria-label="${t('your_ans')}"><button class="mic" id="mic" aria-label="${t('say_ans')}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#EEF2FF" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button class="btn" id="go">${t('check')}</button></div>
+    <div class="keys"><div class="sym">${sym.map((k) => kb(k, (task.keys || []).includes(k) ? 'op hot' : 'op')).join('')}</div><div class="pad">${PAD.map((k) => kb(k, /[0-9]/.test(k) ? '' : k === '✓' ? 'enter' : 'op')).join('')}</div></div>
+    <div id="fb"></div><div id="tsay" class="tsay" role="button" tabindex="0" aria-label="${t('chat_open')}" hidden></div></div>
+   <div class="side"><div class="card gl side-topic">${ring(pOf(id), 66)}<div><b style="font-size:18px">${TT(id)}</b><div class="small mute">${GR(T.grade)} · ${t('topic_p')}</div></div></div>
     <div class="card gl"><div class="eyebrow">${t('hints')}</div><div id="hints"></div><button class="btn sm ghost" id="hint" style="margin-top:12px">${t('show_hint')}</button></div></div></div>`;
   applyTilt(el);
   const inp = $('#ans'); if (!isPhone()) inp.focus();
   inp.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); R.phase === 'ask' ? submit() : R.phase === 'done' ? advance() : null; } };
   $('#go').onclick = submit;
-  $$('[data-k]').forEach((b) => b.onclick = () => { const k = b.dataset.k; if (k === '⌫') inp.value = inp.value.slice(0, -1); else if (k === 'C') inp.value = ''; else inp.value += k === '−' ? '-' : k; if (!isPhone()) inp.focus(); });
+  $$('[data-k]').forEach((b) => b.onclick = () => { const k = b.dataset.k; if (k === '✓') { R.phase === 'ask' ? submit() : R.phase === 'done' ? advance() : null; return; } if (inp.readOnly) return; if (k === '⌫') inp.value = inp.value.slice(0, -1); else if (k === 'C') inp.value = ''; else inp.value += k === '−' ? '-' : k; if (!isPhone()) inp.focus(); });
   $('#hint').onclick = () => giveHint();
+  $('#tsay').onclick = () => chatOpen();
   $('#mic').onclick = () => mic(inp, $('#mic'));
   if (R.i === 0) petSay(pick(T.say), 4500);
 }
@@ -345,9 +350,9 @@ function submit() {
   inp.classList.add(ok ? 'ok' : 'bad'); inp.readOnly = true; $('#go').disabled = true;
   const fb = $('#fb');
   if (ok) {
-    S.xp += 10; save(); burst(inp); petSay(pick(T.say), 3000, 'happy');
+    S.xp += 10; save(); burst(inp); petSay(pick(T.say), 3500, 'happy');
     if (R.kind === 'learn') { R.streak = Math.max(0, R.streak) + 1; if (R.streak >= 2 && R.d < 3) { R.d++; R.streak = 0; } }
-    fb.innerHTML = `<div class="fb ok"><h3>${t('right')}</h3><div class="mute">${esc(pick(T.say))}</div><button class="btn teal" id="nx" style="margin-top:14px">${t('nextb')}</button></div>`;
+    fb.innerHTML = `<div class="fb ok"><h3>${t('right')}</h3><div class="sol mute">${esc(task.sol)}</div><button class="btn teal" id="nx" style="margin-top:14px">${t('nextb')}</button></div>`;
     R.phase = 'done'; $('#nx').onclick = advance; setTimeout(() => $('#nx')?.focus(), 30);
   } else {
     if (R.kind === 'learn') { R.streak = 0; if (R.d > 1) R.d--; }
@@ -390,7 +395,7 @@ function vReview() {
   return `<div class="rise"><div class="eyebrow" style="--i:0">${t('rev_eb')}</div><h1 class="page-h" style="--i:1">${due.length ? `${t('rev_h')} <span style="color:var(--teal)">${due.length} ${plural(due.length)}</span>` : t('rev_ok')}</h1>
    <p class="mute lead-s" style="--i:2">${t('rev_p')}</p>
    ${list.length ? `<a class="btn" href="#/learn/mix" style="margin-top:22px;--i:3">${t('rev_all')}</a>` : ''}
-   <div class="rev-list">${list.map((id, i) => { const m = memory(id), days = Math.round((Date.now() - lastOf(S.mastery[id])) / 864e5); return `<a class="rev gl" href="#/learn/${id}" style="--i:${i + 3}"><span class="tx"><b>${TT(id)}</b><span class="small mute" style="display:block">${TOPICS[id].grade} ${t('grade')} · ${days ? `${days} ${t('days_ago')}` : t('today')}</span></span><span class="rev-m"><span class="small mute">${t('memory')} ${pct(m)}%</span><div class="meter"><i style="width:${pct(m)}%;background:${m < .5 ? 'var(--rose)' : m < .75 ? 'var(--amber)' : 'var(--teal)'}"></i></div></span><span class="tag ${m < .5 ? 'rose' : m < .75 ? 'amber' : 'teal'}">${m < .5 ? t('urgent') : m < .75 ? t('today') : t('remember')}</span></a>`; }).join('') || `<div class="card gl empty-rev">${BK(110, 'bob')}<p class="mute">${t('rev_empty')}</p></div>`}</div></div>`;
+   <div class="rev-list">${list.map((id, i) => { const m = memory(id), days = Math.round((Date.now() - lastOf(S.mastery[id])) / 864e5); return `<a class="rev gl" href="#/learn/${id}" style="--i:${i + 3}"><span class="tx"><b>${TT(id)}</b><span class="small mute" style="display:block">${GR(TOPICS[id].grade)} · ${days ? `${days} ${t('days_ago')}` : t('today')}</span></span><span class="rev-m"><span class="small mute">${t('memory')} ${pct(m)}%</span><div class="meter"><i style="width:${pct(m)}%;background:${m < .5 ? 'var(--rose)' : m < .75 ? 'var(--amber)' : 'var(--teal)'}"></i></div></span><span class="tag ${m < .5 ? 'rose' : m < .75 ? 'amber' : 'teal'}">${m < .5 ? t('urgent') : m < .75 ? t('today') : t('remember')}</span></a>`; }).join('') || `<div class="card gl empty-rev">${BK(110, 'bob')}<p class="mute">${t('rev_empty')}</p></div>`}</div></div>`;
 }
 
 /* ---------- ПРОФИЛЬ ---------- */
@@ -426,7 +431,7 @@ async function afterTeacher(arg) {
   $('#tch').innerHTML = `<div class="map-head"><div><div class="eyebrow">${rep.students.length} ${t('students')}</div><h1 class="page-h">${t('class_h')}</h1></div>
     <div class="card gl code-card" data-t="1.2"><div class="small mute">${t('code_for')}</div><div class="mono code-big">${esc(rep.code)}</div></div></div>
    <div class="gtabs" style="margin-top:24px">${GRADES.map((x) => `<button class="${x.n === g ? 'on' : ''}" onclick="location.hash='#/teacher/${x.n}'">${x.n}</button>`).join('')}</div>
-   <div class="tch-grid"><div class="card gl" data-t="-.5"><div class="eyebrow">${g} ${t('grade')} · ${t('mastery_pct')}</div>
+   <div class="tch-grid"><div class="card gl" data-t="-.5"><div class="eyebrow">${GR(g)} · ${t('mastery_pct')}</div>
     ${st.length ? `<div class="heat"><table><tr><th></th>${ids.map((id) => `<th title="${esc(TT(id))}">${TT(id)}</th>`).join('')}</tr>${st.map((s) => `<tr><td class="n">${esc(s.nick)}</td>${ids.map((id) => cell(s.mastery[id])).join('')}</tr>`).join('')}</table></div>
      <div class="small mute legend">0% ${RAMP.map((c) => `<i style="background:${c}"></i>`).join('')} 100% · ${t('not_solved')}</div>` : `<p class="mute" style="margin-top:16px">${t('nobody')} <b class="mono">${esc(rep.code)}</b>${t('nobody2')}</p>`}</div>
     <div class="card gl"><div class="eyebrow">${t('help_h')}</div>${help.map(([s, w]) => `<div class="row"><span class="mono">${esc(s.nick)}</span><span class="small mute">${w.map((id) => TT(id)).join(', ')}</span></div>`).join('') || `<p class="small mute" style="margin-top:12px">${t('help_none')}</p>`}
@@ -447,6 +452,8 @@ function petInit() {
 let sayT;
 function petSay(text, ms = 4000, mood) {
   const b = $('#pet .petsay'); if (!b || CH.open || $('#pet').hidden) return;
+  // на телефоне в задаче облачко закрыло бы условие: пишем реплику строкой в карточке
+  const ts = $('#tsay'); if (ts && isPhone()) { ts.innerHTML = `<span class="tsay-bk">${BK(34, '')}</span><span>${esc(text)}</span>`; ts.hidden = false; ts.classList.remove('pop'); void ts.offsetWidth; ts.classList.add('pop'); $('#pet .petbtn').classList.toggle('happy', mood === 'happy'); return; }
   b.textContent = text; b.hidden = false; b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
   $('#pet .petbtn').classList.toggle('happy', mood === 'happy');
   clearTimeout(sayT); sayT = setTimeout(() => { b.hidden = true; $('#pet .petbtn').classList.remove('happy'); }, ms);
