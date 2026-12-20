@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="278 222 470 440" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="g" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#3B4BB5"/>
+      <stop offset=".55" stop-color="#2196A8"/>
+      <stop offset="1" stop-color="#22D3B0"/>
+    </linearGradient>
+    <linearGradient id="b" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#3B4BB5"/>
+      <stop offset="1" stop-color="#4A5ED0"/>
+    </linearGradient>
+  </defs>
+  <!-- купол-сеть -->
+  <path d="M360 352 A160 160 0 0 1 662 352" stroke="url(#g)" stroke-width="13"/>
+  <g stroke="url(#g)" stroke-width="7">
+    <path d="M512 243 L392 300 M512 243 L632 300 M512 243 L467 325 M512 243 L557 325 M392 300 L467 325 M632 300 L557 325
+             M392 300 L422 392 M632 300 L602 392 M467 325 L602 392 M557 325 L422 392 M422 392 L512 404 M602 392 L512 404
+             M512 404 L433 484 M512 404 L591 484 M422 392 L386 440 M602 392 L638 440 M386 440 L433 484 M638 440 L591 484
+             M433 484 L388 505 M591 484 L636 505 M433 484 L470 542 M591 484 L554 542"/>
+  </g>
+  <g fill="url(#g)">
+    <circle cx="512" cy="243" r="16"/><circle cx="392" cy="300" r="15"/><circle cx="632" cy="300" r="15"/>
+    <circle cx="467" cy="325" r="14"/><circle cx="557" cy="325" r="14"/><circle cx="422" cy="392" r="15"/>
+    <circle cx="512" cy="404" r="14"/><circle cx="602" cy="392" r="15"/><circle cx="386" cy="440" r="11"/>
+    <circle cx="638" cy="440" r="11"/><circle cx="433" cy="484" r="14"/><circle cx="591" cy="484" r="14"/>
+    <circle cx="388" cy="505" r="10"/><circle cx="636" cy="505" r="10"/><circle cx="470" cy="542" r="10"/><circle cx="554" cy="542" r="10"/>
+  </g>
+  <!-- книга -->
+  <path d="M512 632 C470 566 412 538 350 530 V362 C424 372 482 408 512 474 C542 408 600 372 674 362 V530 C612 538 554 566 512 632 Z M512 474 V632" stroke="url(#g)" stroke-width="13"/>
+  <path d="M326 386 V566 C404 570 462 594 506 640 M698 386 V566 C620 570 562 594 518 640" stroke="url(#b)" stroke-width="12"/>
+  <path d="M298 412 V602 C392 600 458 618 496 648 M726 412 V602 C632 600 566 618 528 648" stroke="url(#b)" stroke-width="12"/>
+  <ellipse cx="512" cy="650" rx="26" ry="9" fill="url(#b)"/>
+</svg>
